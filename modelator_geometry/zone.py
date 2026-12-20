@@ -4,7 +4,7 @@ from typing import Sequence
 
 import numpy as np
 
-from .types import Mesh, as_mesh
+from .types import Joint, Mesh, Part, as_mesh, as_part
 
 
 def buffer_zone(
@@ -28,25 +28,41 @@ def buffer_zone(
     except KeyError as exc:
         raise ValueError(f"не удалось разобрать mesh: отсутствует ключ {exc}") from exc
 
-    //приведение к канонической форме
+    # приведение к канонической форме
     ids = _coerce_vertex_ids(vertex_ids)
     if ids.size == 0:
         raise ValueError("список вершин пуст")
-    
     n = len(mesh.vertices)
     if n == 0:
         raise ValueError("сетка не содержит вершин")
     if ids.min() < 0 or ids.max() >= n:
         raise ValueError(f"индексы вершин вне диапазона 0..{n - 1}")
 
-    //приведение к ожидаемой форме вектора
+    # приведение к ожидаемой форме вектора
     t = _coerce_thickness(thickness)
-    
+
     points = mesh.vertices[ids]
     if not np.isfinite(points).all():
         raise ValueError("координаты выбранных вершин содержат NaN или бесконечность")
-    
     return points.min(axis=0) - t, points.max(axis=0) + t
+
+
+def buffer_zone_joint(
+    a: Part | dict,
+    b: Part | dict,
+    a_ids: Sequence[int],
+    b_ids: Sequence[int],
+    thickness: float | Sequence[float],
+) -> Joint:
+    try:
+        a = as_part(a)
+        b = as_part(b)
+    except KeyError as exc:
+        raise ValueError(f"не удалось разобрать деталь: отсутствует ключ {exc}") from exc
+    t = _coerce_thickness(thickness)
+    lo_a, hi_a = buffer_zone(a.mesh, a_ids, t)
+    lo_b, hi_b = buffer_zone(b.mesh, b_ids, t)
+    return Joint(a.id, b.id, np.minimum(lo_a, lo_b), np.maximum(hi_a, hi_b))
 
 
 def _coerce_vertex_ids(vertex_ids) -> np.ndarray:
