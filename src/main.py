@@ -40,11 +40,8 @@ class PartOut(BaseModel):
 class ProcessResponse(BaseModel):
     ok: bool
     error: str | None = None
-    parts: list[PartOut] = Field(default_factory=list)
-    merged_meshes: list[dict[str, Any]] = Field(default_factory=list)
-    subtasks: dict[str, str] = Field(default_factory=dict)
-    error_message: str = ""
     xml: list[str] = Field(default_factory=list)
+    threemf: str = ""
 
 # ---------- Хелперы ----------
 
@@ -69,14 +66,8 @@ def _state_to_response(result: Any) -> ProcessResponse:
 
     return ProcessResponse(
         ok=True,
-        parts=[PartOut(id=p.id, mesh=p.mesh.to_dict()) for p in result.parts],
-        merged_meshes=[m.to_dict() for m in getattr(result, "merged_meshes", [])],
-        xml=[
-            to_3mf_xml(m)
-            for m in getattr(result, "merged_meshes", [])
-        ],
-        subtasks=dict(result.subtasks),
-        error_message=result.error_message,
+        xml=list(result.mfs),
+        threemf=result.threemf,
     )
 
 

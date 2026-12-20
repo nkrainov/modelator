@@ -15,3 +15,4 @@ class State(BaseModel):
     merged_meshes: list[Mesh] = []
 
     mfs: list[str] = []
+    threemf: str = ""
