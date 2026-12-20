@@ -2,13 +2,21 @@ from typing import Any
 
 import numpy as np
 from langchain_core.tools import tool
+from pydantic import BaseModel, ConfigDict
 
+from agent.tools.tool_models import MeshInput
 from modelator_geometry import Mesh, Failure, EMPTY_BUFFER
 
+class _ScaleArgs(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    mesh: MeshInput
+    factor: float | tuple[float, float, float] = 1.0,
+    origin: tuple[float, float, float] | None = None,
 
-@tool
+
+@tool(args_schema=_ScaleArgs)
 def scale_mesh_tool(
-    mesh: Mesh | None = None,
+    mesh: Mesh | dict,
     factor: float | tuple[float, float, float] = 1.0,
     origin: tuple[float, float, float] | None = None,
 ) -> dict[str, Any] | Failure:

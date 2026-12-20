@@ -5,6 +5,7 @@ from agent.llm import LLM
 from agent.models import State
 from modelator_geometry import Part, Failure, mesh_problems
 from modelator_geometry.box import box
+from modelator_geometry.find_joints import find_joints
 
 
 class PartSpec(BaseModel):
@@ -97,6 +98,7 @@ def create_parts(llm: LLM):
             errors.append("ни одной валидной детали не получилось")
 
         state.parts = new_parts
+        state.joints = find_joints(state.parts)
         state.subtasks = subtasks
         state.error_message = "; ".join(errors)
         return state

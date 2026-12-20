@@ -74,6 +74,7 @@ def create_modify_parts(llm):
                     ],
                     tools=tools,
                     validate_function=validate_final_response,
+                    mesh=part.mesh,
                 )
 
                 new_mesh = part.mesh

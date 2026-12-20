@@ -1,10 +1,16 @@
 import numpy as np
 from langchain_core.tools import tool
+from pydantic import ConfigDict, BaseModel
 
+from agent.tools.tool_models import MeshInput
 from modelator_geometry import Mesh
 
+class _RotateArgs(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    mesh: MeshInput
+    axis: str
 
-@tool
+@tool(args_schema=_RotateArgs)
 def rotate_current_mesh_90(mesh: Mesh | None, axis: str) -> dict:
     """
     Pass `mesh=null` to use the current mesh from context.

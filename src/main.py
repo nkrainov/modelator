@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from agent.graph import Starter
 from agent.llm import LLM
 from agent.models import State
+from agent.utils.mesh_to_mf import to_3mf_xml
 from config import Settings
 
 logger = logging.getLogger(__name__)
@@ -43,18 +44,13 @@ class ProcessResponse(BaseModel):
     merged_meshes: list[dict[str, Any]] = Field(default_factory=list)
     subtasks: dict[str, str] = Field(default_factory=dict)
     error_message: str = ""
-
+    xml: list[str] = Field(default_factory=list)
 
 # ---------- Хелперы ----------
 
 def _parse_request(req: ProcessRequest) -> State:
     return State(
         query=req.query,
-        error_message="",
-        parts=[],
-        joint=[],
-        subtasks="",
-        mfs=[]
     )
 
 
@@ -74,8 +70,10 @@ def _state_to_response(result: Any) -> ProcessResponse:
     return ProcessResponse(
         ok=True,
         parts=[PartOut(id=p.id, mesh=p.mesh.to_dict()) for p in result.parts],
-        merged_meshes=[
-            m.to_dict() for m in getattr(result, "merged_meshes", [])
+        merged_meshes=[m.to_dict() for m in getattr(result, "merged_meshes", [])],
+        xml=[
+            to_3mf_xml(m)
+            for m in getattr(result, "merged_meshes", [])
         ],
         subtasks=dict(result.subtasks),
         error_message=result.error_message,
@@ -108,4 +106,4 @@ async def process(req: ProcessRequest) -> ProcessResponse:
 
 
 if __name__ == "__main__":
-    uvicorn.run("agent.api:app", host="0.0.0.0", port=8000)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000)

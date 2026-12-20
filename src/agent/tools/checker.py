@@ -1,12 +1,18 @@
 from typing import Any
 
 from langchain_core.tools import tool
+from pydantic import BaseModel, ConfigDict
 
-from modelator_geometry import INVALID_MESH, Mesh, mesh_problems
+from agent.tools.tool_models import MeshInput
+from modelator_geometry import Mesh, mesh_problems
 
 
-@tool
-def mesh_problems_tool(mesh: Mesh | None) -> dict[str, Any]:
+class _CheckerArgs(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    mesh: MeshInput
+
+@tool(args_schema=_CheckerArgs)
+def mesh_problems_tool(mesh: Mesh | dict) -> dict[str, Any]:
     """
     Pass `mesh=null` to use the current mesh from context.
     Validate a 3D mesh. Returns a list of human-readable problems.

@@ -89,3 +89,26 @@ def to_3mf_string(mesh: Mesh, object_id: str = "1") -> str:
         # 'UEsDBBQAAAAIAA...'
     """
     return base64.b64encode(to_3mf_bytes(mesh, object_id)).decode("utf-8")
+
+def to_3mf_xml_bytes(mesh: Mesh, object_id: str = "1") -> bytes:
+    """То же, что `to_3mf_xml`, но в bytes (для записи в файл)."""
+    return _model_xml(mesh, object_id).encode("utf-8")
+
+def to_3mf_xml_file(mesh: Mesh, path: str | Path, object_id: str = "1") -> Path:
+    """Сохраняет XML 3MF в файл (с расширением .model или .xml)."""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(to_3mf_xml_bytes(mesh, object_id))
+    return p
+
+def to_3mf_xml(mesh: Mesh, object_id: str = "1") -> str:
+    """Возвращает только XML-часть 3MF (содержимое 3D/3dmodel.model).
+
+    ⚠️ Это НЕ валидный 3MF-файл: отсутствуют [Content_Types].xml и
+    _rels/.rels, без которых ZIP-контейнер не соберётся. Для загрузки
+    в слайсер используйте `to_3mf_bytes` / `to_3mf_string` (base64).
+
+    Пригодится для отладки, логов, или если вы сами упакуете XML
+    в нужный контейнер.
+    """
+    return _model_xml(mesh, object_id)

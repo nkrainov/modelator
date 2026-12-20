@@ -24,7 +24,7 @@ class Starter:
 
         graph_builder.add_edge(START, "create_parts")
         graph_builder.add_edge("create_parts", "edit_parts")
-        graph_builder.add_edge("create_parts", "join")
+        graph_builder.add_edge("edit_parts", "join")
         graph_builder.add_edge("join", "to_mf")
         graph_builder.add_edge("to_mf", END)
 

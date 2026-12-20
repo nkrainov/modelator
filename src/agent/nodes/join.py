@@ -57,7 +57,7 @@ def create_merge_joints():
             state.error_message = "нет деталей для соединения"
             state.merged_meshes = []
             return state
-        if not state.joint:
+        if not state.joints:
             state.merged_meshes = [p.mesh for p in state.parts]
             state.error_message = ""
             return state
@@ -66,7 +66,7 @@ def create_merge_joints():
         owner: dict[str, str] = {p.id: p.id for p in state.parts}
         errors: list[str] = []
 
-        for joint in state.joint:
+        for joint in state.joints:
             ga = owner.get(joint.a)
             gb = owner.get(joint.b)
 

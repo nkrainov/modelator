@@ -2,11 +2,18 @@ from typing import Any
 
 import numpy as np
 from langchain_core.tools import tool
+from pydantic import BaseModel, ConfigDict
 
+from agent.tools.tool_models import MeshInput
 from modelator_geometry import Mesh
 
+class _TranslateArgs(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    mesh: MeshInput
+    shift: tuple[float, float, float] = (0.0, 0.0, 0.0),
 
-@tool
+
+@tool(args_schema=_TranslateArgs)
 def translate_mesh_tool(
     mesh: Mesh | None = None,
     shift: tuple[float, float, float] = (0.0, 0.0, 0.0),

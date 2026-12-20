@@ -2,13 +2,18 @@ from typing import Any
 
 import numpy as np
 from langchain_core.tools import tool
+from pydantic import BaseModel, ConfigDict
 
+from agent.tools.tool_models import MeshInput
 from modelator_geometry import Mesh, Failure, EMPTY_BUFFER
 from modelator_geometry.topo import edge_counts
 
+class _StatsArgs(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    mesh: MeshInput
 
-@tool
-def mesh_stats_tool(mesh: Mesh | None = None) -> dict[str, Any] | Failure:
+@tool(args_schema=_StatsArgs)
+def mesh_stats_tool(mesh: Mesh | dict) -> dict[str, Any] | Failure:
     """
     Pass `mesh=null` to use the current mesh from context.
     Return mesh statistics: vertex/triangle counts, bounding box,

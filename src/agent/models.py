@@ -1,14 +1,16 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from modelator_geometry import Part, Joint, Mesh
 
 
 class State(BaseModel):
-    query: str
-    error_message: str
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    parts: list[Part]
-    joint: list[Joint]
+    query: str
+    error_message: str = ""
+
+    parts: list[Part] = []
+    joints: list[Joint] = []
     subtasks: dict[str, str] = {}
     merged_meshes: list[Mesh] = []
 

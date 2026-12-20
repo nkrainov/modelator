@@ -4,13 +4,20 @@ from __future__ import annotations
 from typing import Any
 
 from langchain_core.tools import tool
+from pydantic import BaseModel, ConfigDict
 
+from agent.tools.tool_models import MeshInput
 from agent.utils.script_execution import run_script
 from modelator_geometry.types import Mesh, Failure
 
+class _ScriptArgs(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    mesh: MeshInput
+    script: str
 
-@tool
-def run_mesh_script(mesh: Mesh | None, script: str) -> dict[str, Any]:
+
+@tool(args_schema=_ScriptArgs)
+def run_mesh_script(mesh: Mesh | dict, script: str) -> dict[str, Any]:
     """Execute a Python script that transforms a 3D triangle mesh.
 
     Pass `mesh=null` to use the current mesh from context.
