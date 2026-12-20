@@ -7,7 +7,20 @@ name = "modelator-geometry"
 version = "0.1.0"
 description = "Библиотека 3D-геометрии modelator: вершины, зоны соединения, проверка стыков"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24"]
+dependencies = [
+    "numpy>=1.24,<3",
+    "typing-extensions>=4.0",   # TypedDict, Annotated для Python 3.10/3.11
+    "langchain-core>=0.3",
+    "langchain-openai>=0.2",
+    "langgraph>=0.2",
+    "pydantic>=2.0,<3",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.30",
+]
+
 
 [tool.setuptools]
 packages = ["modelator_geometry"]
+
+[tool.setuptools.package-data]
+modelator_geometry = ["py.typed"]
