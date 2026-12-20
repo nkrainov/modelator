@@ -12,6 +12,7 @@ from .join import join
 from .select import select
 from .types import Failure, Joint, Mesh, Part
 from .validate import mesh_problems
+from .zone import buffer_zone
 
 __version__ = "0.1.0"
 
@@ -26,6 +27,7 @@ __all__ = [
     "Joint",
     "Mesh",
     "Part",
+    "buffer_zone",
     "join",
     "mesh_problems",
     "select",
