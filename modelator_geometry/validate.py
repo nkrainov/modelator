@@ -19,6 +19,9 @@ def mesh_problems(mesh: Mesh) -> list[str]:
     if problems:
         return problems
 
+    if not np.isfinite(vertices).all():
+        problems.append("координаты вершин содержат NaN или бесконечность")
+
     bad_low = np.flatnonzero(triangles < 0)
     if bad_low.size:
         values = np.unique(triangles[bad_low]).tolist()[:10]

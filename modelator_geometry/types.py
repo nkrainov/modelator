@@ -15,9 +15,15 @@ def _as_vertices(value) -> np.ndarray:
 
 
 def _as_triangles(value) -> np.ndarray:
-    arr = np.asarray(value, dtype=np.int64)
-    if arr.size == 0:
-        arr = arr.reshape(0, 3)
+    raw = np.asarray(value)
+    if raw.size == 0:
+        return np.zeros((0, 3), dtype=np.int64)
+    if np.issubdtype(raw.dtype, np.floating):
+        if not np.isfinite(raw).all() or not np.all(raw == np.floor(raw)):
+            raise ValueError("индексы triangles должны быть целыми числами")
+    elif not np.issubdtype(raw.dtype, np.integer):
+        raise ValueError("треугольники должны быть тройками целых индексов [i, j, k]")
+    arr = raw.astype(np.int64)
     if arr.ndim != 2 or arr.shape[1] != 3:
         raise ValueError(f"triangles должен быть списком троек [i, j, k], получена форма {arr.shape}")
     return arr
@@ -101,6 +107,14 @@ class Joint:
     @classmethod
     def from_dict(cls, data: dict) -> Joint:
         return cls(a=data["a"], b=data["b"], min=data["min"], max=data["max"])
+
+    @classmethod
+    def around(cls, a, b, mesh: Mesh | dict, vertex_ids, thickness) -> Joint:
+        """Зона соединения вокруг вершин vertex_ids детали mesh, расширенная на thickness."""
+        from .zone import buffer_zone
+
+        lo, hi = buffer_zone(mesh, vertex_ids, thickness)
+        return cls(a, b, lo, hi)
 
     def to_dict(self) -> dict:
         return {"a": self.a, "b": self.b, "min": self.min.tolist(), "max": self.max.tolist()}
