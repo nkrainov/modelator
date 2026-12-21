@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import Any, Callable, Sequence
 
 import numpy as np
@@ -9,6 +10,8 @@ from langchain_openai import ChatOpenAI
 
 from modelator_geometry import Mesh, Failure
 from modelator_geometry.topo import edge_counts
+
+logger = logging.getLogger(__name__)
 
 
 def mesh_for_llm(mesh: Mesh | None, *, full: bool = False) -> str:
@@ -141,6 +144,7 @@ class LLM:
         token = mesh
 
         for step in range(max_iterations):
+            logger.info(f"Edit step: {step}")
             ai_msg: AIMessage = bound.invoke(history)
             history.append(ai_msg)
 
@@ -184,7 +188,8 @@ class LLM:
                     continue
 
                 try:
-                    result = tool.invoke(mesh=token, **args)
+                    invoke_args = {**args, "mesh": token}
+                    result = tool.invoke(invoke_args)
                 except Exception as exc:
                     history.append(ToolMessage(
                         content=f"ERROR: {type(exc).__name__}: {exc}",

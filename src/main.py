@@ -11,10 +11,14 @@ from pydantic import BaseModel, Field
 from agent.graph import Starter
 from agent.llm import LLM
 from agent.models import State
-from agent.utils.mesh_to_mf import to_3mf_xml
 from config import Settings
 
 logger = logging.getLogger(__name__)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
 
 app = FastAPI(title="Mesh Processor API", version="0.1.0")
 

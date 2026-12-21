@@ -1,3 +1,5 @@
+import logging
+
 from langchain_core.messages import SystemMessage, HumanMessage
 from pydantic import BaseModel, Field
 
@@ -6,6 +8,8 @@ from agent.models import State
 from modelator_geometry import Part, Failure, mesh_problems
 from modelator_geometry.box import box
 from modelator_geometry.find_joints import find_joints
+
+logger = logging.getLogger(__name__)
 
 
 class PartSpec(BaseModel):
@@ -75,6 +79,8 @@ def create_parts(llm: LLM):
         new_parts: list[Part] = []
         subtasks: dict[str, str] = {}
         errors: list[str] = []
+
+        logger.info(f"Created {len(response.parts)} parts.")
 
         for i, spec in enumerate(response.parts):
             part_id = f"part_{i}"
